@@ -1,5 +1,6 @@
 package com.tgmeng.common.advice;
 
+import com.tgmeng.common.alert.RuntimeAlertService;
 import com.tgmeng.common.bean.ExceptionBean;
 import com.tgmeng.common.exception.BossException;
 import com.tgmeng.common.exception.ServerException;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RequiredArgsConstructor
 public class ExceptionControllerAdvice {
     private final ExceptionMapper exceptionMapper;
+    private final RuntimeAlertService runtimeAlertService;
 
     @ExceptionHandler(BossException.class)
     public ResponseEntity<ExceptionBean> handleBossException(BossException exception) {
@@ -27,6 +29,7 @@ public class ExceptionControllerAdvice {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionBean> handleException(Exception exception) {
         log.error("😈😈😈未捕获的异常:{},详细信息:{}", exception.getMessage(),exception);
+        runtimeAlertService.notifyError("全局未捕获异常", exception.getMessage(), exception);
         ServerException serverException = new ServerException();
         ExceptionBean exceptionBean = exceptionMapper.exception2Bean(serverException);
         return new ResponseEntity<>(exceptionBean, serverException.getHttpStatus());

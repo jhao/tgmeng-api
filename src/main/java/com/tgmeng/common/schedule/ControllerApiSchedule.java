@@ -2,7 +2,9 @@ package com.tgmeng.common.schedule;
 
 import cn.hutool.core.date.StopWatch;
 import com.tgmeng.common.bean.ResultTemplateBean;
+import com.tgmeng.common.alert.RuntimeAlertService;
 import com.tgmeng.common.config.ScheduleRequestConfigManager;
+import com.tgmeng.common.guard.MemoryGuardService;
 import com.tgmeng.common.enums.system.RequestFromEnum;
 import com.tgmeng.common.forest.client.system.ISystemLocalClient;
 import com.tgmeng.common.util.CacheUtil;
@@ -36,6 +38,8 @@ public class ControllerApiSchedule {
     private final CacheUtil cacheUtil;
     private final SubscriptionUtil subscriptionUtil;
     private final HotPointDataParquetUtil hotPointDataParquetUtil;
+    private final MemoryGuardService memoryGuardService;
+    private final RuntimeAlertService runtimeAlertService;
 
     // 启动后5s执行一次，完成后，每隔1分钟执行一次
     @Scheduled(fixedDelay = 60_000, initialDelay = 5_000)
@@ -116,6 +120,15 @@ public class ControllerApiSchedule {
                 }
                 StopWatch stopWatch = new StopWatch(endpointKey);
                 stopWatch.start();
+
+                if (memoryGuardService.isHighPressure()) {
+                    try {
+                        Thread.sleep(500L);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
                 try {
                     ResultTemplateBean result = systemLocalClient.systemLocalClient(
                             RequestFromEnum.INTERNAL.getValue(),
@@ -132,6 +145,7 @@ public class ControllerApiSchedule {
                     }
                 } catch (Exception e) {
                     log.error("🚨 接口 {} 执行异常", endpointKey, e);
+                    runtimeAlertService.notifyError("定时任务接口执行异常", "endpoint=" + endpointKey, e);
                 } finally {
                     stopWatch.stop();
                     long cost = stopWatch.getTotalTimeMillis();

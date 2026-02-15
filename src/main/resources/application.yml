@@ -120,8 +120,21 @@ my-config:
       keep-log-size: 9437184 #超过10M后，保留后面的9M，然后继续写
   youtube-key: "AIzaSyCX494YE2KiRnmGT6Y8odk4SBnlTwIWH4A"
 
-
-
+  runtime-guard:
+    memory:
+      enabled: true
+      max-mb: 500
+      recover-threshold-mb: 420
+      check-interval-ms: 10000
+      gc-wait-ms: 1000
+    executor:
+      cpu-core-multiple: 1
+      max-core-multiple: 2
+      queue-capacity: 200
+    alert:
+      enabled: false
+      webhook: ""
+      cooldown-seconds: 300
 
 # 翻译服务配置
 translation:

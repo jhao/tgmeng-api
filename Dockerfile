@@ -12,6 +12,6 @@ COPY ${JAR_FILE} /app/my-app.jar
 # 4. 暴露应用端口（Spring Boot 默认 8080，可根据你的项目修改）
 EXPOSE 4399
 # 运行 Java 应用
-ENV JAVA_OPTS="-XX:+UseContainerSupport -Djava.security.egd=file:/dev/./urandom"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAM=500m -Xms128m -Xmx384m -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar my-app.jar"]
